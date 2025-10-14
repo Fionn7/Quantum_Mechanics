@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量子力学学习笔记 - 曾谨言第五版II卷</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入KaTeX用于数学公式渲染 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- 引入Chart.js用于数据可视化 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        accent: '#722ED1',
+                        dark: '#1D2129',
+                        light: '#F2F3F5'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Georgia', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #165DFF 0%, #722ED1 100%);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-300 bg-white/90 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-atom text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-dark hidden sm:block">量子力学学习笔记</h1>
+                <span class="text-sm text-gray-500 hidden md:block">曾谨言第五版II卷</span>
+            </div>
+            
+            <!-- 搜索框 -->
+            <div class="hidden md:flex relative flex-1 max-w-md mx-8">
+                <input type="text" placeholder="搜索知识点或公式..." 
+                       class="w-full py-2 px-4 pl-10 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="flex items-center space-x-1 sm:space-x-4">
+                <button class="md:hidden p-2 rounded-full hover:bg-gray-100 transition-colors" id="search-toggle">
+                    <i class="fa fa-search text-gray-600"></i>
+                </button>
+                <button class="p-2 rounded-full hover:bg-gray-100 transition-colors" id="theme-toggle">
+                    <i class="fa fa-moon-o text-gray-600"></i>
+                </button>
+                <button class="p-2 rounded-full hover:bg-gray-100 transition-colors" id="notes-toggle">
+                    <i class="fa fa-sticky-note-o text-gray-600"></i>
+                </button>
+                <button class="md:hidden p-2 rounded-full hover:bg-gray-100 transition-colors" id="menu-toggle">
+                    <i class="fa fa-bars text-gray-600"></i>
+                </button>
+            </nav>
+        </div>
+        
+        <!-- 移动端搜索框 -->
+        <div id="mobile-search" class="hidden md:hidden px-4 pb-3">
+            <div class="relative">
+                <input type="text" placeholder="搜索知识点或公式..." 
+                       class="w-full py-2 px-4 pl-10 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto pt-24 pb-16 px-4 flex flex-col md:flex-row gap-6">
+        <!-- 侧边栏 - 目录 -->
+        <aside id="sidebar" class="md:w-64 lg:w-72 shrink-0 h-[calc(100vh-6rem)] sticky top-20 overflow-y-auto hidden md:block transition-all duration-300 ease-in-out">
+            <div class="bg-white rounded-xl shadow-sm p-4 sticky top-0 z-10">
+                <h2 class="text-lg font-semibold mb-3 flex items-center">
+                    <i class="fa fa-list-ul text-primary mr-2"></i>目录
+                </h2>
+                <div class="space-y-1 text-sm">
+                    <a href="#chapter1" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第1章：量子力学的基本原理
+                    </a>
+                    <div class="pl-4 space-y-1 hidden chapter-submenu" id="submenu1">
+                        <a href="#section1-1" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.1 波函数与薛定谔方程</a>
+                        <a href="#section1-2" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.2 量子态的描述</a>
+                        <a href="#section1-3" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.3 力学量与算符</a>
+                        <a href="#section1-4" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.4 态叠加原理</a>
+                    </div>
+                    
+                    <a href="#chapter2" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第2章：角动量理论
+                    </a>
+                    <div class="pl-4 space-y-1 hidden chapter-submenu" id="submenu2">
+                        <a href="#section2-1" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.1 角动量算符的基本性质</a>
+                        <a href="#section2-2" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.2 轨道角动量</a>
+                        <a href="#section2-3" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.3 自旋角动量</a>
+                        <a href="#section2-4" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.4 角动量的耦合</a>
+                    </div>
+                    
+                    <a href="#chapter3" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第3章：定态问题
+                    </a>
+                    <a href="#chapter4" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第4章：微扰理论
+                    </a>
+                    <a href="#chapter5" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第5章：散射理论
+                    </a>
+                    <a href="#chapter6" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第6章：量子跃迁
+                    </a>
+                    <a href="#chapter7" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第7章：多体问题
+                    </a>
+                    <a href="#chapter8" class="chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                        第8章：相对论量子力学
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 移动端侧边栏 -->
+        <div id="mobile-sidebar" class="fixed inset-0 bg-black/50 z-50 hidden">
+            <div class="bg-white h-full w-64 transform -translate-x-full transition-transform duration-300 ease-in-out" id="mobile-sidebar-content">
+                <!-- 内容与桌面端侧边栏相同 -->
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold flex items-center">
+                            <i class="fa fa-list-ul text-primary mr-2"></i>目录
+                        </h2>
+                        <button id="close-sidebar" class="p-2 rounded-full hover:bg-gray-100">
+                            <i class="fa fa-times text-gray-600"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-1 text-sm">
+                        <!-- 目录内容与桌面端相同 -->
+                        <a href="#chapter1" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第1章：量子力学的基本原理
+                        </a>
+                        <div class="pl-4 space-y-1 hidden mobile-chapter-submenu" id="mobile-submenu1">
+                            <a href="#section1-1" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.1 波函数与薛定谔方程</a>
+                            <a href="#section1-2" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.2 量子态的描述</a>
+                            <a href="#section1-3" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.3 力学量与算符</a>
+                            <a href="#section1-4" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">1.4 态叠加原理</a>
+                        </div>
+                        
+                        <a href="#chapter2" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第2章：角动量理论
+                        </a>
+                        <div class="pl-4 space-y-1 hidden mobile-chapter-submenu" id="mobile-submenu2">
+                            <a href="#section2-1" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.1 角动量算符的基本性质</a>
+                            <a href="#section2-2" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.2 轨道角动量</a>
+                            <a href="#section2-3" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.3 自旋角动量</a>
+                            <a href="#section2-4" class="block py-1.5 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">2.4 角动量的耦合</a>
+                        </div>
+                        
+                        <!-- 其他章节... -->
+                        <a href="#chapter3" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第3章：定态问题
+                        </a>
+                        <a href="#chapter4" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第4章：微扰理论
+                        </a>
+                        <a href="#chapter5" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第5章：散射理论
+                        </a>
+                        <a href="#chapter6" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第6章：量子跃迁
+                        </a>
+                        <a href="#chapter7" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第7章：多体问题
+                        </a>
+                        <a href="#chapter8" class="mobile-chapter-link block py-2 px-3 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
+                            第8章：相对论量子力学
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要内容 -->
+        <div class="flex-1 max-w-4xl mx-auto">
+            <!-- 封面/引言部分 -->
+            <section class="bg-gradient-primary rounded-2xl shadow-lg p-6 md:p-10 mb-8 text-white">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 text-shadow">量子力学学习笔记</h1>
+                <p class="text-lg opacity-90 mb-6">基于曾谨言《量子力学》第五版II卷</p>
+                <div class="flex flex-wrap gap-3">
+                    <span class="bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm">
+                        <i class="fa fa-book mr-1"></i> 研究生教材
+                    </span>
+                    <span class="bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm">
+                        <i class="fa fa-flask mr-1"></i> 理论物理
+                    </span>
+                    <span class="bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm">
+                        <i class="fa fa-calculator mr-1"></i> 公式推导
+                    </span>
+                </div>
+            </section>
+            
+            <!-- 简介 -->
+            <section class="bg-white rounded-xl shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-4 text-dark">前言</h2>
+                <p class="text-gray-700 mb-4">
+                    本学习笔记基于曾谨言教授所著《量子力学》第五版第二卷内容，系统整理了量子力学的核心概念、重要原理和关键公式推导。
+                    内容涵盖角动量理论、定态问题、微扰理论、散射理论、量子跃迁、多体问题及相对论量子力学等高级主题。
+                </p>
+                <p class="text-gray-700">
+                    本笔记旨在帮助读者深入理解量子力学的基本原理和数学表述，掌握解决复杂量子力学问题的方法和技巧。
+                    每个章节均包含详细的公式推导、物理意义解释以及应用示例，适合作为研究生量子力学课程的辅助学习材料。
+                </p>
+            </section>
+            
+            <!-- 第1章：量子力学的基本原理 -->
+            <section id="chapter1" class="bg-white rounded-xl shadow-sm p-6 mb-8 scroll-mt-24">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                        <i class="fa fa-lightbulb-o"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-dark">第1章：量子力学的基本原理</h2>
+                </div>
+                
+                <!-- 1.1 波函数与薛定谔方程 -->
+                <section id="section1-1" class="mb-8 scroll-mt-24">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 border-l-4 border-primary pl-3">1.1 波函数与薛定谔方程</h3>
+                    
+                    <p class="text-gray-700 mb-4">
+                        量子力学中，微观粒子的状态由波函数 \(\psi(\boldsymbol{r}, t)\) 描述，它满足薛定谔方程：
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6 border-l-4 border-primary">
+                        <p class="text-center text-lg mb-0">
+                            \[
+                            i\hbar\frac{\partial}{\partial t}\psi(\boldsymbol{r}, t) = \hat{H}\psi(\boldsymbol{r}, t)
+                            \]
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-4">
+                        其中 \(\hat{H}\) 是哈密顿算符，对于单粒子在势场 \(V(\boldsymbol{r}, t)\) 中运动的情况：
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6 border-l-4 border-primary">
+                        <p class="text-center text-lg mb-0">
+                            \[
+                            \hat{H} = -\frac{\hbar^2}{2m}\nabla^2 + V(\boldsymbol{r}, t)
+                            \]
+                        </p>
+                    </div>
+                    
+                    <div class="bg-blue-50 rounded-lg p-4 mb-6 border border-blue-100">
+                        <h4 class="font-medium text-blue-800 mb-2 flex items-center">
+                            <i class="fa fa-info-circle mr-2"></i>物理意义
+                        </h4>
+                        <p class="text-blue-700 text-sm">
+                            波函数的模方 \(|\psi(\boldsymbol{r}, t)|^2\) 表示在时刻 \(t\)、位置 \(\boldsymbol{r}\) 处单位体积内找到粒子的概率，即概率密度。
+                            这就是玻恩对波函数的统计诠释。
+                        </p>
+                    </div>
+                    
+                    <h4 class="font-semibold text-gray-800 mb-3">薛定谔方程的推导</h4>
+                    
+                    <p class="text-gray-700 mb-3">
+                        薛定谔方程是量子力学的基本方程，不能从更基本的原理推导出来，但可以通过类比和合理的假设得到：
+                    </p>
+                    
+                    <ol class="list-decimal pl-5 text-gray-700 mb-4 space-y-2">
+                        <li>对于自由粒子，其波函数可以表示为平面波：
+                            \[
+                            \psi(\boldsymbol{r}, t) = A e^{i(\boldsymbol{p}\cdot\boldsymbol{r} - Et)/\hbar}
+                            \]
+                        </li>
+                        <li>对时间求偏导：
+                            \[
+                            i\hbar\frac{\partial\psi}{\partial t} = E\psi
+                            \]
+                        </li>
+                        <li>对空间坐标求二阶偏导：
+                            \[
+                            -\frac{\hbar^2}{2m}\nabla^2\psi = \frac{p^2}{2m}\psi
+                            \]
+                        </li>
+                        <li>结合经典力学中的能量关系 \(E = \frac{p^2}{2m} + V\)，推广得到薛定谔方程。</li>
+                    </ol>
+                    
+                    <div class="bg-yellow-50 rounded-lg p-4 mb-6 border border-yellow-100">
+                        <h4 class="font-medium text-yellow-800 mb-2 flex items-center">
+                            <i class="fa fa-exclamation-circle mr-2"></i>注意事项
+                        </h4>
+                        <p class="text-yellow-700 text-sm">
+                            薛定谔方程是一个非相对论性方程，它不满足洛伦兹协变性。对于高速运动的粒子，需要使用相对论量子力学方程，如狄拉克方程或克莱因-戈登方程。
+                        </p>
+                    </div>
+                </section>
+                
+                <!-- 1.2 量子态的描述 -->
+                <section id="section1-2" class="mb-8 scroll-mt-24">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 border-l-4 border-primary pl-3">1.2 量子态的描述</h3>
+                    
+                    <p class="text-gray-700 mb-4">
+                        在量子力学中，系统的量子态可以用希尔伯特空间中的一个矢量（态矢量）来描述，通常用狄拉克符号表示为 \(|\psi\rangle\)，称为右矢。
+                        其共轭转置称为左矢，表示为 \(\langle\psi|\)。
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-gray-50 rounded-lg p-4 border-l-4 border-secondary">
+                            <h4 class="font-medium text-gray-800 mb-2">态矢量的归一化</h4>
+                            <p class="text-center text-base mb-0">
+                                \[
+                                \langle\psi|\psi\rangle = 1
+                                \]
+                            </p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4 border-l-4 border-secondary">
+                            <h4 class="font-medium text-gray-800 mb-2">态矢量的正交性</h4>
+                            <p class="text-center text-base mb-0">
+                                \[
+                                \langle\psi|\phi\rangle = 0 \quad (\text{若} \, |\psi\rangle \text{与} \, |\phi\rangle \text{正交})
+                                \]
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-4">
+                        任意量子态可以用一组正交归一完备基矢展开：
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6 border-l-4 border-primary">
+                        <p class="text-center text-lg mb-0">
+                            \[
+                            |\psi\rangle = \sum_n c_n |n\rangle
+                            \]
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-3">
+                        其中展开系数 \(c_n = \langle n|\psi\rangle\) 表示态 \(|\psi\rangle\) 在基矢 \(|n\rangle\) 上的投影，其模方 \(|c_n|^2\) 表示测量时发现系统处于态 \(|n\rangle\) 的概率。
+                    </p>
+                    
+                    <div class="overflow-x-auto mb-6">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="py-3 px-4 text-left border-b">表示方式</th>
+                                    <th class="py-3 px-4 text-left border-b">符号</th>
+                                    <th class="py-3 px-4 text-left border-b">适用场景</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="py-3 px-4 border-b">狄拉克符号</td>
+                                    <td class="py-3 px-4 border-b">\(|\psi\rangle, \langle\psi|\)</td>
+                                    <td class="py-3 px-4 border-b">一般理论表述</td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="py-3 px-4 border-b">波函数</td>
+                                    <td class="py-3 px-4 border-b">\(\psi(\boldsymbol{r}, t)\)</td>
+                                    <td class="py-3 px-4 border-b">坐标表象</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 border-b">动量波函数</td>
+                                    <td class="py-3 px-4 border-b">\(\phi(\boldsymbol{p}, t)\)</td>
+                                    <td class="py-3 px-4 border-b">动量表象</td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="py-3 px-4 border-b">矩阵</td>
+                                    <td class="py-3 px-4 border-b">\((a_{ij})\)</td>
+                                    <td class="py-3 px-4 border-b">有限维希尔伯特空间</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- 1.3 力学量与算符 -->
+                <section id="section1-3" class="mb-8 scroll-mt-24">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 border-l-4 border-primary pl-3">1.3 力学量与算符</h3>
+                    
+                    <p class="text-gray-700 mb-4">
+                        量子力学中，每一个可观测的力学量都对应一个线性厄米算符。厄米算符满足：
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6 border-l-4 border-primary">
+                        <p class="text-center text-lg mb-0">
+                            \[
+                            \hat{A}^\dagger = \hat{A}
+                            \]
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-3">
+                        其中 \(\hat{A}^\dagger\) 是算符 \(\hat{A}\) 的厄米共轭。厄米算符的本征值是实数，且属于不同本征值的本征函数彼此正交。
+                    </p>
+                    
+                    <h4 class="font-semibold text-gray-800 mb-3">基本力学量对应的算符</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                            <p class="text-gray-800 mb-1">位置算符</p>
+                            <p class="text-center text-gray-700">
+                                \[
+                                \hat{\boldsymbol{r}} = \boldsymbol{r}
+                                \]
+                            </p>
+                        </div>
+                        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                            <p class="text-gray-800 mb-1">动量算符</p>
+                            <p class="text-center text-gray-700">
+                                \[
+                                \hat{\boldsymbol{p}} = -i\hbar\nabla
+                                \]
+                            </p>
+                        </div>
+                        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                            <p class="text-gray-800 mb-1">角动量算符</p>
+                            <p class="text-center text-gray-700">
+                                \[
+                                \hat{\boldsymbol{l}} = \hat{\boldsymbol{r}} \times \hat{\boldsymbol{p}}
+                                \]
+                            </p>
+                        </div>
+                        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                            <p class="text-gray-800 mb-1">能量算符（哈密顿算符）</p>
+                            <p class="text-center text-gray-700">
+                                \[
+                                \hat{H} = \frac{\hat{p}^2}{2m} + V(\hat{r})
+                                \]
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <h4 class="font-semibold text-gray-800 mb-3">算符的对易关系</h4>
+                    
+                    <p class="text-gray-700 mb-3">
+                        两个算符 \(\hat{A}\) 和 \(\hat{B}\) 的对易子定义为：
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4 border-l-4 border-primary">
+                        <p class="text-center text-lg mb-0">
+                            \[
+                            [\hat{A}, \hat{B}] = \hat{A}\hat{B} - \hat{B}\hat{A}
+                            \]
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-3">
+                        重要的对易关系：
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <p class="text-center text-base mb-2">
+                            \[
+                            [\hat{x}_i, \hat{p}_j] = i\hbar\delta_{ij}
+                            \]
+                        </p>
+                        <p class="text-center text-base mb-2">
+                            \[
+                            [\hat{l}_i, \hat{l}_j] = i\hbar\epsilon_{ijk}\hat{l}_k
+                            \]
+                        </p>
+                        <p class="text-center text-base mb-0">
+                            \[
+                            [\hat{H}, \hat{A}] = 0 \quad (\text{若} \, \hat{A} \text{是守恒量})
+                            \]
+                        </p>
+                    </div>
+                    
+                    <div class="bg-purple-50 rounded-lg p-4 mb-6 border border-purple-100">
+                        <h4 class="font-medium text-purple-800 mb-2 flex items-center">
+                            <i class="fa fa-lightbulb-o mr-2"></i>物理意义
+                        </h4>
+                        <p class="text-purple-700 text-sm">
+                            若两个算符对易（即对易子为零），则它们可以同时具有确定值，存在共同本征态。若它们不对易，则不能同时精确测量，这就是海森堡不确定关系的来源。
+                        </p>
+                    </div>
+                </section>
+                
+                <!-- 1.4 态叠加原理 -->
+                <section id="section1-4" class="mb-4 scroll-mt-24">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 border-l-4 border-primary pl-3">1.4 态叠加原理</h3>
+                    
+                    <p class="text-gray-700 mb-4">
+                        态叠加原理是量子力学的基本原理之一，它指出：如果 \(|\psi_1\rangle\) 和 \(|\psi_2\rangle\) 是系统的可能状态，那么它们的线性叠加
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6 border-l-4 border-primary">
+                        <p class="text-center text-lg mb-0">
+                            \[
+                            |\psi\rangle = c_1|\psi_1\rangle + c_2|\psi_2\rangle
+                            \]
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-4">
+                        也是系统的一个可能状态，其中 \(c_1\) 和 \(c_2\) 是复数。
+                    </p>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-semibold text-gray-800 mb-3">双缝干涉实验的量子解释</h4>
+                        <p class="text-gray-700 mb-3">
+                            态叠加原理可以解释电子双缝干涉现象：
+                        </p>
+                        <ol class="list-decimal pl-5 text-gray-700 mb-4 space-y-2">
+                            <li>电子通过缝1到达屏上的状态为 \(|\psi_1\rangle\)</li>
+                            <li>电子通过缝2到达屏上的状态为 \(|\psi_2\rangle\)</li>
+                            <li>当两缝都打开时，电子的状态为叠加态：
+                                \[
+                                |\psi\rangle = \frac{1}{\sqrt{2}}(|\psi_1\rangle + |\psi_2\rangle)
+                                \]
+                            </li>
+                            <li>屏上的概率分布为：
+                                \[
+                                |\psi|^2 = \frac{1}{2}(|\psi_1|^2 + |\psi_2|^2 + 2\text{Re}(\psi_1^*\psi_2))
+                                \]
+                                其中交叉项 \(2\text{Re}(\psi_1^*\psi_2)\) 就是干涉项，导致了干涉条纹的出现。
+                            </li>
+                        </ol>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-5 mb-6 border border-blue-100">
+                        <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                            <i class="fa fa-quote-left text-primary/50 mr-2"></i>态叠加原理的物理意义
+                        </h4>
+                        <p class="text-gray-700 italic">
+                            态叠加原理体现了量子力学与经典力学的根本区别。在量子力学中，叠加态不是状态的混合，而是一种全新的状态，具有单独状态所没有的性质。
+                            这种叠加导致了量子力学特有的干涉和纠缠现象。
+                        </p>
+                    </div>
+                    
+                    <!-- 交互式示例：量子态叠加可视化 -->
+                    <div class="bg-white rounded-xl shadow-sm p-5 mb-6 border border-gray-100">
+                        <h4 class="font-semibold text-gray-800 mb-3">交互式示例：量子态叠加</h4>
+                        <p class="text-gray-600 text-sm mb-4">调整两个量子态的权重，观察叠加态的概率分布变化</p>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm mb-1">态1权重: \(|c_1|^2\)</label>
+                            <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" id="c1-slider">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>0</span>
+                                <span id="c1-value">0.5</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm mb-1">态2权重: \(|c_2|^2 = 1 - |c_1|^2\)</label>
+                            <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" id="c2-slider">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>0</span>
+                                <span id="c2-value">0.5</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        
+                        <div class="h-64">
+                            <canvas id="superposition-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </section>
+            
+            <!-- 第2章：角动量理论 -->
+            <section id="chapter2" class="bg-white rounded-xl shadow-sm p-6 mb-8 scroll-mt-24">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                        <i class="fa fa-refresh"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-dark">第2章：角动量理论</h2>
+                </div>
+                
+                <!-- 章节内容将在这里继续 -->
+                <div class="bg-gray-50 rounded-lg p-6 text-center text-gray-500 border border-gray-200">
+                    <i class="fa fa-book-open text-4xl mb-3 opacity-50"></i>
+                    <p>本章内容正在整理中，敬请期待...</p>
+                </div>
+            </section>
+            
+            <!-- 其他章节将按照相同的格式继续 -->
+        </div>
+        
+        <!-- 右侧边栏 - 笔记和工具 -->
+        <aside class="hidden lg:block w-64 shrink-0 h-[calc(100vh-6rem)] sticky top-20 overflow-y-auto">
+            <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+                <h2 class="text-lg font-semibold mb-3 flex items-center">
+                    <i class="fa fa-sticky-note text-primary mr-2"></i>我的笔记
+                </h2>
+                <div class="mb-4">
+                    <textarea placeholder="在此添加笔记..." class="w-full p-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none h-32"></textarea>
+                    <div class="flex justify-end mt-2">
+                        <button class="text-sm bg-primary text-white px-3 py-1 rounded-lg hover:bg-primary/90 transition-colors">
+                            保存笔记
+                        </button>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-500">
+                    <p class="mb-2 font-medium">历史笔记</p>
+                    <div class="space-y-2">
+                        <div class="p-2 bg-gray-50 rounded-lg text-xs">
+                            <p class="text-gray-700 mb-1">波函数的统计诠释</p>
+                            <p class="text-gray-500">玻恩对波函数的解释是量子力学的重要基础...</p>
+                        </div>
+                        <div class="p-2 bg-gray-50 rounded-lg text-xs">
+                            <p class="text-gray-700 mb-1">薛定谔方程的推导思路</p>
+                            <p class="text-gray-500">从自由粒子的平面波解出发，结合能量关系...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <h2 class="text-lg font-semibold mb-3 flex items-center">
+                    <i class="fa fa-wrench text-primary mr-2"></i>学习工具
+                </h2>
+                <div class="space-y-3 text-sm">
+                    <a href="#" class="block p-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center">
+                        <i class="fa fa-calculator w-5 text-gray-500"></i>
+                        <span class="ml-2">量子力学计算器</span>
+                    </a>
+                    <a href="#" class="block p-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center">
+                        <i class="fa fa-random w-5 text-gray-500"></i>
+                        <span class="ml-2">算符对易关系表</span>
+                    </a>
+                    <a href="#" class="block p-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center">
+                        <i class="fa fa-table w-5 text-gray-500"></i>
+                        <span class="ml-2">特殊函数表</span>
+                    </a>
+                    <a href="#" class="block p-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center">
+                        <i class="fa fa-question-circle w-5 text-gray-500"></i>
+                        <span class="ml-2">常见问题解答</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <i class="fa fa-atom text-primary mr-2"></i>量子力学学习笔记
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        基于曾谨言《量子力学》第五版II卷的学习笔记，旨在帮助读者深入理解量子力学的基本原理和数学表述。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-primary transition-colors">关于本笔记</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">使用说明</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">相关资源</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">反馈建议</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">联系我们</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li class="flex items-center"><i class="fa fa-envelope-o mr-2 text-primary"></i> contact@quantum-notes.com</li>
+                        <li class="flex items-center"><i class="fa fa-github mr-2 text-primary"></i> github.com/quantum-notes</li>
+                    </ul>
+                    <div class="mt-4 flex space-x-3">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fa fa-github"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-6 text-center text-sm text-gray-500">
+                <p>&copy; 2023 量子力学学习笔记 | 基于曾谨言《量子力学》第五版II卷</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 hover:bg-primary/90">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 渲染数学公式
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ],
+                throwOnError : false
+            });
+            
+            // 初始化量子态叠加图表
+            initSuperpositionChart();
+            
+            // 初始化事件监听
+            initEventListeners();
+        });
+        
+        // 初始化量子态叠加图表
+        function initSuperpositionChart() {
+            const ctx = document.getElementById('superposition-chart').getContext('2d');
+            
+            // 初始数据
+            const x = Array.from({length: 100}, (_, i) => i / 10);
+            const psi1 = x.map(x => Math.exp(-0.5 * Math.pow(x - 3, 2)));
+            const psi2 = x.map(x => Math.exp(-0.5 * Math.pow(x - 7, 2)));
+            const c1 = 0.5;
+            const c2 = 0.5;
+            
+            // 计算叠加态
+            const psiSuper = x.map((val, i) => {
+                const real = Math.sqrt(c1) * psi1[i] * Math.cos(0) + Math.sqrt(c2) * psi2[i] * Math.cos(Math.PI);
+                const imag = Math.sqrt(c1) * psi1[i] * Math.sin(0) + Math.sqrt(c2) * psi2[i] * Math.sin(Math.PI);
+                return real * real + imag * imag; // 概率密度
+            });
+            
+            // 创建图表
+            window.superpositionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: x,
+                    datasets: [
+                        {
+                            label: '态1: |ψ₁|²',
+                            data: psi1.map(val => val * val * c1),
+                            borderColor: 'rgba(22, 93, 255, 0.7)',
+                            backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        {
+                            label: '态2: |ψ₂|²',
+                            data: psi2.map(val => val * val * c2),
+                            borderColor: 'rgba(114, 46, 209, 0.7)',
+                            backgroundColor: 'rgba(114, 46, 209, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        {
+                            label: '叠加态: |ψ₁+ψ₂|²',
+                            data: psiSuper,
+                            borderColor: 'rgba(54, 207, 201, 1)',
+                            backgroundColor: 'rgba(54, 207, 201, 0.2)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '位置'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '概率密度'
+                            },
+                            min: 0
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: '量子态叠加的概率分布'
+                        }
+                    }
+                }
+            });
+            
+            // 添加滑块事件监听
+            const c1Slider = document.getElementById('c1-slider');
+            const c2Slider = document.getElementById('c2-slider');
+            const c1Value = document.getElementById('c1-value');
+            const c2Value = document.getElementById('c2-value');
+            
+            c1Slider.addEventListener('input', function() {
+                const value = parseInt(this.value) / 100;
+                c1Value.textContent = value.toFixed(1);
+                c2Slider.value = 100 - this.value;
+                c2Value.textContent = (1 - value).toFixed(1);
+                updateSuperpositionChart(value, 1 - value);
+            });
+            
+            c2Slider.addEventListener('input', function() {
+                const value = parseInt(this.value) / 100;
+                c2Value.textContent = value.toFixed(1);
+                c1Slider.value = 100 - this.value;
+                c1Value.textContent = (1 - value).toFixed(1);
+                updateSuperpositionChart(1 - value, value);
+            });
+        }
+        
+        // 更新量子态叠加图表
+        function updateSuperpositionChart(c1, c2) {
+            const x = Array.from({length: 100}, (_, i) => i / 10);
+            const psi1 = x.map(x => Math.exp(-0.5 * Math.pow(x - 3, 2)));
+            const psi2 = x.map(x => Math.exp(-0.5 * Math.pow(x - 7, 2)));
+            
+            // 计算新的叠加态
+            const psiSuper = x.map((val, i) => {
+                const real = Math.sqrt(c1) * psi1[i] * Math.cos(0) + Math.sqrt(c2) * psi2[i] * Math.cos(Math.PI);
+                const imag = Math.sqrt(c1) * psi1[i] * Math.sin(0) + Math.sqrt(c2) * psi2[i] * Math.sin(Math.PI);
+                return real * real + imag * imag; // 概率密度
+            });
+            
+            // 更新图表数据
+            window.superpositionChart.data.datasets[0].data = psi1.map(val => val * val * c1);
+            window.superpositionChart.data.datasets[1].data = psi2.map(val => val * val * c2);
+            window.superpositionChart.data.datasets[2].data = psiSuper;
+            window.superpositionChart.update();
+        }
+        
+        // 初始化事件监听
+        function initEventListeners() {
+            // 章节展开/折叠功能
+            document.querySelectorAll('.chapter-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const chapterId = this.getAttribute('href').substring(1);
+                    const submenuId = 'submenu' + chapterId.replace('chapter', '');
+                    const submenu = document.getElementById(submenuId);
+                    
+                    if (submenu) {
+                        e.preventDefault();
+                        submenu.classList.toggle('hidden');
+                        
+                        // 切换箭头图标
+                        if (this.querySelector('i.fa-angle-down') || this.querySelector('i.fa-angle-right')) {
+                            this.querySelector('i').classList.toggle('fa-angle-down');
+                            this.querySelector('i').classList.toggle('fa-angle-right');
+                        } else {
+                            this.insertAdjacentHTML('beforeend', ' <i class="fa fa-angle-down ml-1"></i>');
+                        }
+                    }
+                });
+            });
+            
+            // 移动端章节展开/折叠功能
+            document.querySelectorAll('.mobile-chapter-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const chapterId = this.getAttribute('href').substring(1);
+                    const submenuId = 'mobile-submenu' + chapterId.replace('chapter', '');
+                    const submenu = document.getElementById(submenuId);
+                    
+                    if (submenu) {
+                        e.preventDefault();
+                        submenu.classList.toggle('hidden');
+                    }
+                });
+            });
+            
+            // 移动端菜单切换
+            document.getElementById('menu-toggle').addEventListener('click', function() {
+                document.getElementById('mobile-sidebar').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('mobile-sidebar-content').classList.remove('-translate-x-full');
+                }, 10);
+            });
+            
+            // 关闭移动端菜单
+            document.getElementById('close-sidebar').addEventListener('click', closeMobileSidebar);
+            document.getElementById('mobile-sidebar').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeMobileSidebar();
+                }
+            });
+            
+            // 移动端搜索框切换
+            document.getElementById('search-toggle').addEventListener('click', function() {
+                document.getElementById('mobile-search').classList.toggle('hidden');
+            });
+            
+            // 滚动事件监听
+            window.addEventListener('scroll', function() {
+                const navbar = document.getElementById('navbar');
+                const backToTop = document.getElementById('back-to-top');
+                
+                // 导航栏样式变化
+                if (window.scrollY > 50) {
+                    navbar.classList.add('py-2', 'shadow');
+                    navbar.classList.remove('py-3');
+                } else {
+                    navbar.classList.add('py-3');
+                    navbar.classList.remove('py-2', 'shadow');
+                }
+                
+                // 返回顶部按钮显示/隐藏
+                if (window.scrollY > 300) {
+                    backToTop.classList.remove('opacity-0', 'invisible');
+                    backToTop.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTop.classList.add('opacity-0', 'invisible');
+                    backToTop.classList.remove('opacity-100', 'visible');
+                }
+            });
+            
+            // 返回顶部功能
+            document.getElementById('back-to-top').addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // 移动端侧边栏链接点击后关闭菜单
+            document.querySelectorAll('#mobile-sidebar-content a').forEach(link => {
+                link.addEventListener('click', function() {
+                    closeMobileSidebar();
+                    
+                    // 平滑滚动到目标位置
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        setTimeout(() => {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }, 300);
+                    }
+                });
+            });
+        }
+        
+        // 关闭移动端侧边栏
+        function closeMobileSidebar() {
+            document.getElementById('mobile-sidebar-content').classList.add('-translate-x-full');
+            setTimeout(() => {
+                document.getElementById('mobile-sidebar').classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
